@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "CarpConnect System Architecture",
+    "output": "docs/diagrams/system-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/iahmedd-k/CarpConnect-Ride-Sharing-Plateform.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "545a6b4cf78aa6a619fa98671b1538c7889514b2"
+    }
+  },
+  "components": [
+    {
+      "id": "people",
+      "type": "external",
+      "label": "Riders and Drivers",
+      "sublabel": "Browser users",
+      "pos": [40, 200],
+      "size": [150, 68]
+    },
+    {
+      "id": "web-client",
+      "type": "frontend",
+      "label": "React Web Client",
+      "sublabel": "React 18 · TypeScript · Vite",
+      "pos": [315, 200],
+      "size": [190, 72],
+      "sources": [
+        { "path": "client/src/App.tsx", "line": 1, "end_line": 55, "label": "Client routes" },
+        { "path": "client/src/lib/api.ts", "line": 1, "end_line": 26, "label": "REST client" }
+      ]
+    },
+    {
+      "id": "api-server",
+      "type": "backend",
+      "label": "Express API",
+      "sublabel": "REST · Socket.IO · port 5000",
+      "pos": [642, 200],
+      "size": [190, 76],
+      "sources": [
+        { "path": "Server/server.js", "line": 52, "end_line": 55, "label": "Socket.IO server" },
+        { "path": "Server/server.js", "line": 287, "end_line": 317, "label": "Routes and startup" }
+      ]
+    },
+    {
+      "id": "mongodb",
+      "type": "database",
+      "label": "MongoDB",
+      "sublabel": "Mongoose persistence",
+      "pos": [930, 80],
+      "size": [170, 70],
+      "sources": [
+        { "path": "Server/config/db.js", "line": 1, "end_line": 29, "label": "Database connection" },
+        { "path": "Server/models/Booking.js", "line": 1, "end_line": 45, "label": "Booking model" }
+      ]
+    },
+    {
+      "id": "firebase",
+      "type": "cloud",
+      "label": "Firebase RTDB",
+      "sublabel": "Optional live location",
+      "pos": [930, 350],
+      "size": [170, 70],
+      "sources": [
+        { "path": "client/src/lib/firebase.ts", "line": 1, "end_line": 23, "label": "Client initialization" },
+        { "path": "client/src/hooks/useDriverTracking.ts", "line": 35, "end_line": 52, "label": "Location writes" },
+        { "path": "client/src/components/LiveTrackingMap.tsx", "line": 150, "end_line": 163, "label": "Location reads" }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "users-to-client",
+      "from": "people",
+      "to": "web-client",
+      "label": "Use ride-sharing app",
+      "variant": "emphasis"
+    },
+    {
+      "id": "client-to-api",
+      "from": "web-client",
+      "to": "api-server",
+      "label": "REST / JSON + Socket.IO"
+    },
+    {
+      "id": "api-to-database",
+      "from": "api-server",
+      "to": "mongodb",
+      "label": "Mongoose reads and writes"
+    },
+    {
+      "id": "client-to-firebase",
+      "from": "web-client",
+      "to": "firebase",
+      "label": "Optional location read / write",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Ride lifecycle",
+      "items": [
+        "The API exposes account, offers, requests, matching, booking, and history routes.",
+        "MongoDB is the API's persistent application store."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Realtime capabilities",
+      "items": [
+        "Socket.IO runs on the API HTTP server for chat and ride-related events.",
+        "Firebase location tracking is a separate browser integration and is disabled without complete client configuration."
+      ]
+    }
+  ]
+}
